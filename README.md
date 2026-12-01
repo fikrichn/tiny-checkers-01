@@ -5,7 +5,7 @@
 [![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/fikrichn/tiny-checkers-01/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 
 An original English draughts (8x8 checkers) engine in a single
-`main.py` of 4,087 bytes, Python 3.13 standard library only, built for
+`main.py` of 3,969 bytes, Python 3.13 standard library only, built for
 the make.fun bounty *The strongest checkers engine in 4 KB of Python*.
 
 How it plays: alpha-beta search with iterative deepening bounded by a
