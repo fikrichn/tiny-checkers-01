@@ -1,28 +1,37 @@
-# Tiny Checkers — Packed-Lane NNUE Engine
+# Tiny Checkers Engine (4 KB)
 
-[![Competition](https://make.fun/badge/tiny-checkers-01-run-20261201.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
-[![Rank](https://make.fun/badge/tiny-checkers-01-run-20261201/fikrichn/tiny-checkers-01/rank.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
-[![Reward](https://make.fun/badge/tiny-checkers-01-run-20261201/fikrichn/tiny-checkers-01/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+A strong English draughts (checkers) engine in a single Python file under
+4,096 bytes. It plays the make.fun trial through the environment at
+`MAKEFUN_ENV_URL`, searching to a fixed node cap so every replay is
+deterministic.
 
-A complete checkers (English draughts) engine in a single Python file, built around a
-bitboard negamax search with principal variation search (PVS), two-slot killer moves, a
-history heuristic with aging, late-move reductions, aspiration windows and a
-transposition table. The evaluation is a small neural network in the NNUE style: 128
-perspective features feed 8 SCReLU hidden units, with the weights packed as 10-bit
-lanes inside big integers and accumulated piece by piece; the white perspective is
-handled by byte-reversal mirroring of the board, and a classical material anchor of
-100 per man and 165 per king is added on top of the network output. The weights were
-trained by distillation from a classical teacher engine, followed by WDL
-(win/draw/loss) fine-tuning. The engine is fully deterministic — it searches a fixed
-budget of 12,000 nodes per move and never consults a wall clock — uses only the Python
-standard library, and plays its games through the make.fun environment HTTP protocol.
+## How it plays
 
-## Layout
+- **Search**: alpha-beta with principal variation search (PVS), late move
+  reductions (LMR), killer moves, history heuristic, countermove heuristic,
+  transposition table with mate-distance adjustment, aspiration windows, and
+  iterative deepening to a fixed node budget.
+- **Singular extensions**: a move that is clearly better than all alternatives
+  is searched deeper, which sharpens tactics in forced lines.
+- **Evaluation**: a tiny NNUE (packed 8-lane accumulator, weights embedded as a
+  compressed blob) from Black's perspective, plus material (man 100, king 165)
+  and a term that makes the side ahead in material more ahead as pieces come
+  off the board.
+- **Move generation**: bitboard-based, compulsory captures with multi-jumps,
+  crowning ends the move, OpenSpiel dialect.
 
-- `main.py` — the whole engine: move generation, search, evaluation and the HTTP game loop.
-- `.makefun/owner.json` — entrant wallet for the make.fun submission.
+## Files
 
-## Rules respected
+- `main.py` — the engine (standard library only, deterministic).
+- `LICENSE` — MIT.
 
-- Single file, Python standard library only, well under the 4,096-byte limit.
-- Deterministic: same position in, same move out — no randomness, no time-based cutoffs.
+## Build
+
+No build step. Run with Python 3.13:
+
+```
+python3 -P -s main.py
+```
+
+The engine reads `MAKEFUN_ENV_URL`, asks for the game in play, and sends its
+moves as square sequences (for example `c3d4`).
